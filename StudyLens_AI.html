@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyLens AI</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-primary:#ffffff;
+  --bg-secondary:#f5f5f5;
+  --bg-tertiary:#ededee;
+  --text-primary:#1a1a1a;
+  --text-secondary:#666666;
+  --text-tertiary:#999999;
+  --border-color:#e0e0e0;
+  --border-hover:#c0c0c0;
+  --accent:#5340D8;
+  --accent-light:#EDE9FB;
+  --accent-dark:#3C2CA8;
+  --success-bg:#E1F5EE;
+  --success-text:#085041;
+  --success-border:#5DCAA5;
+  --warn-bg:#FAEEDA;
+  --warn-text:#854F0B;
+  --warn-border:#FAC775;
+  --danger-bg:#FCEBEB;
+  --danger-text:#A32D2D;
+  --danger-border:#F09595;
+  --info-bg:#E6F1FB;
+  --info-text:#185FA5;
+  --info-border:#85B7EB;
+  --radius-md:8px;
+  --radius-lg:12px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg-tertiary);color:var(--text-primary);min-height:100vh;font-size:14px}
+a{color:var(--accent)}
+.app{display:flex;flex-direction:column;min-height:100vh;max-width:1120px;margin:0 auto}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:var(--bg-primary);border-bottom:1px solid var(--border-color);position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:8px}
+.logo{font-size:17px;font-weight:600;color:var(--text-primary);display:flex;align-items:center;gap:8px;text-decoration:none}
+.logo-icon{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-size:16px}
+.nav-tabs{display:flex;gap:3px;background:var(--bg-secondary);border-radius:10px;padding:4px;flex-wrap:wrap}
+.nav-tab{padding:5px 12px;border-radius:7px;border:none;background:transparent;color:var(--text-secondary);font-size:12px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.nav-tab.active{background:var(--bg-primary);color:var(--text-primary);border:1px solid var(--border-color);font-weight:500}
+.nav-tab:hover:not(.active){background:var(--bg-primary);color:var(--text-primary)}
+.top-right{display:flex;align-items:center;gap:8px}
+.lang-sel{font-size:12px;padding:5px 10px;border-radius:7px;border:1px solid var(--border-color);background:var(--bg-secondary);color:var(--text-secondary);cursor:pointer}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);color:white;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;cursor:pointer;border:none}
+
+/* LAYOUT */
+.content{flex:1;padding:1.5rem 20px}
+.page{display:none}
+.page.active{display:block}
+.section-title{font-size:20px;font-weight:600;margin-bottom:5px}
+.section-sub{font-size:13px;color:var(--text-secondary);margin-bottom:1.25rem}
+.card{background:var(--bg-primary);border:1px solid var(--border-color);border-radius:var(--radius-lg);padding:1.25rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:700px){.grid2,.grid3,.grid4{grid-template-columns:1fr}.nav-tabs{display:grid;grid-template-columns:1fr 1fr 1fr 1fr}}
+
+/* UPLOAD */
+.upload-zone{border:2px dashed var(--border-hover);border-radius:var(--radius-lg);padding:2.5rem;text-align:center;cursor:pointer;transition:all .15s;background:var(--bg-secondary)}
+.upload-zone:hover{border-color:var(--accent);background:var(--accent-light)}
+.upload-icon{font-size:40px;color:var(--accent);margin-bottom:12px}
+.upload-title{font-size:15px;font-weight:500;margin-bottom:6px}
+.upload-sub{font-size:12px;color:var(--text-secondary);margin-bottom:14px}
+.file-types{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.file-badge{font-size:11px;padding:3px 8px;border-radius:5px;background:var(--info-bg);color:var(--info-text);border:1px solid var(--info-border)}
+
+/* BUTTONS */
+.btn{padding:7px 14px;border-radius:var(--radius-md);border:1px solid var(--border-color);background:var(--bg-primary);color:var(--text-primary);font-size:13px;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+.btn:hover{background:var(--bg-secondary);border-color:var(--border-hover)}
+.btn-primary{background:var(--accent);color:white;border-color:var(--accent)}
+.btn-primary:hover{background:var(--accent-dark)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-danger{color:var(--danger-text);border-color:var(--danger-border)}
+.btn-success{color:var(--success-text);border-color:var(--success-border)}
+
+/* MISC */
+.progress-bar{height:6px;background:var(--bg-secondary);border-radius:3px;overflow:hidden;margin:6px 0}
+.progress-fill{height:100%;border-radius:3px;transition:width .4s}
+.tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:5px;margin:2px;background:var(--bg-secondary);border:1px solid var(--border-color);color:var(--text-secondary)}
+.keyword-tag{background:var(--accent-light);color:#3C3489;border-color:#AFA9EC}
+.divider{height:1px;background:var(--border-color);margin:1.25rem 0}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:5px;border:1px solid transparent}
+.badge-success{background:var(--success-bg);color:var(--success-text);border-color:var(--success-border)}
+.badge-warn{background:var(--warn-bg);color:var(--warn-text);border-color:var(--warn-border)}
+.badge-info{background:var(--info-bg);color:var(--info-text);border-color:var(--info-border)}
+.badge-danger{background:var(--danger-bg);color:var(--danger-text);border-color:var(--danger-border)}
+
+/* SUMMARY */
+.summary-types{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:1rem}
+.sum-btn{padding:6px 14px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-secondary);color:var(--text-secondary);font-size:12px;cursor:pointer;transition:all .15s;font-family:inherit}
+.sum-btn.active{background:var(--accent);color:white;border-color:var(--accent)}
+.sum-btn:hover:not(.active){border-color:var(--accent);color:var(--accent)}
+.result-box{background:var(--bg-secondary);border-radius:var(--radius-md);padding:1rem;font-size:13px;line-height:1.8;min-height:160px}
+.kw-title{font-size:11px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;text-transform:uppercase;letter-spacing:.07em}
+
+/* QUIZ */
+.quiz-opt{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;border:1px solid var(--border-color);cursor:pointer;margin-bottom:8px;transition:all .15s;background:var(--bg-secondary)}
+.quiz-opt:hover{border-color:var(--accent);background:var(--accent-light)}
+.quiz-opt.selected{border-color:var(--accent);background:var(--accent-light)}
+.quiz-opt.correct{border-color:var(--success-border);background:var(--success-bg)!important}
+.quiz-opt.wrong{border-color:var(--danger-border);background:var(--danger-bg)!important}
+.opt-letter{width:28px;height:28px;border-radius:50%;border:1px solid var(--border-color);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;background:var(--bg-primary)}
+.itab{padding:5px 12px;border-radius:7px;border:1px solid var(--border-color);background:var(--bg-secondary);color:var(--text-secondary);font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s}
+.itab.active{background:var(--accent);color:white;border-color:var(--accent)}
+.score-circle{width:80px;height:80px;border-radius:50%;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;margin:0 auto 12px;border:2px solid #AFA9EC}
+.exam-timer{font-size:32px;font-weight:700;color:var(--danger-text);text-align:center;margin-bottom:1rem;font-variant-numeric:tabular-nums}
+
+/* FLASHCARD */
+.flashcard-outer{perspective:900px;width:100%;height:210px;cursor:pointer;margin-bottom:16px}
+.flashcard-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.flashcard-outer.flipped .flashcard-inner{transform:rotateY(180deg)}
+.flashcard-face{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:1.5rem;border:1px solid var(--border-color)}
+.flashcard-front{background:var(--bg-primary)}
+.flashcard-back{background:var(--accent-light);transform:rotateY(180deg);border-color:#AFA9EC}
+.fc-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-tertiary);margin-bottom:4px}
+.fc-text{font-size:17px;font-weight:600;text-align:center;line-height:1.5}
+.fc-back-text{font-size:14px;text-align:center;line-height:1.7;color:#3C3489}
+.fc-hint{font-size:11px;color:var(--text-tertiary);margin-top:8px}
+
+/* STATS */
+.stat-card{background:var(--bg-secondary);border-radius:var(--radius-md);padding:1rem;text-align:center;border:1px solid var(--border-color)}
+.stat-num{font-size:26px;font-weight:700;margin-top:4px;color:var(--accent)}
+.stat-label{font-size:11px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.05em}
+
+/* TOPICS */
+.topic-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border-color)}
+.topic-row:last-child{border:none}
+.topic-name{font-size:13px;width:150px;flex-shrink:0}
+.topic-bar{flex:1;height:8px;background:var(--bg-secondary);border-radius:4px;overflow:hidden;border:1px solid var(--border-color)}
+.topic-fill{height:100%;border-radius:4px;transition:width .6s}
+.topic-pct{font-size:12px;font-weight:600;width:36px;text-align:right}
+
+/* PLAN */
+.plan-day{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border-color)}
+.plan-day:last-child{border:none}
+.day-num{width:32px;height:32px;border-radius:50%;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;border:1px solid #AFA9EC}
+
+/* CHAT */
+.chat-area{height:320px;overflow-y:auto;padding:12px;background:var(--bg-secondary);border-radius:var(--radius-md);margin-bottom:10px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--border-color)}
+.chat-msg{max-width:82%;padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.6}
+.chat-user{background:var(--accent);color:white;align-self:flex-end;border-radius:10px 10px 2px 10px}
+.chat-ai{background:var(--bg-primary);border:1px solid var(--border-color);align-self:flex-start;border-radius:10px 10px 10px 2px}
+.chat-input{flex:1;padding:8px 12px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-primary);color:var(--text-primary);font-size:13px;font-family:inherit;outline:none}
+.chat-input:focus{border-color:var(--accent)}
+
+/* CHARTS */
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:90px;margin:10px 0 22px}
+.bar{flex:1;border-radius:4px 4px 0 0;position:relative;display:flex;align-items:flex-end;justify-content:center;min-width:0}
+.bar-label{font-size:10px;color:var(--text-secondary);position:absolute;bottom:-18px;width:100%;text-align:center}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg-primary);border-radius:14px;padding:1.5rem;width:400px;max-width:92vw;border:1px solid var(--border-color);box-shadow:0 8px 32px rgba(0,0,0,.15)}
+.modal-title{font-size:17px;font-weight:600;margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--text-secondary);margin-bottom:1.25rem}
+.input-group{margin-bottom:12px}
+.input-group label{font-size:12px;color:var(--text-secondary);display:block;margin-bottom:4px;font-weight:500}
+.input-group input,.input-group select,.input-group textarea{width:100%;padding:8px 12px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-secondary);color:var(--text-primary);font-size:13px;font-family:inherit;outline:none}
+.input-group input:focus,.input-group select:focus{border-color:var(--accent)}
+
+/* SPINNER */
+.spinner{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .6s linear infinite}
+.spinner-dark{border:2px solid var(--border-color);border-top-color:var(--accent)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* USER AVATAR */
+.user-avatar-lg{width:56px;height:56px;border-radius:50%;background:var(--accent);color:white;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600}
+
+/* NOTIFICATION */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text-primary);color:white;padding:10px 18px;border-radius:8px;font-size:13px;z-index:300;transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <a href="#" class="logo" onclick="return false">
+    <div class="logo-icon"><i class="ti ti-brain"></i></div>
+    StudyLens AI
+  </a>
+  <div class="nav-tabs" id="mainNav">
+    <button class="nav-tab active" onclick="goPage('upload')"><i class="ti ti-upload"></i> Yükle</button>
+    <button class="nav-tab" onclick="goPage('summary')"><i class="ti ti-file-text"></i> Özet</button>
+    <button class="nav-tab" onclick="goPage('quiz')"><i class="ti ti-list-check"></i> Quiz</button>
+    <button class="nav-tab" onclick="goPage('flash')"><i class="ti ti-cards"></i> Flashcard</button>
+    <button class="nav-tab" onclick="goPage('weak')"><i class="ti ti-chart-bar"></i> Analiz</button>
+    <button class="nav-tab" onclick="goPage('plan')"><i class="ti ti-calendar"></i> Plan</button>
+    <button class="nav-tab" onclick="goPage('dash')"><i class="ti ti-dashboard"></i> Dashboard</button>
+    <button class="nav-tab" onclick="goPage('chat')"><i class="ti ti-message"></i> AI Chat</button>
+  </div>
+  <div class="top-right">
+    <select class="lang-sel" id="langSel" onchange="changeLang(this.value)">
+      <option value="tr">🇹🇷 Türkçe</option>
+      <option value="en">🇬🇧 English</option>
+      <option value="de">🇩🇪 Deutsch</option>
+    </select>
+    <button class="avatar" onclick="openModal('profileModal')">AY</button>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ========== UPLOAD PAGE ========== -->
+<div class="page active" id="page-upload">
+  <div class="section-title" id="t-upload">Dosya Yükle &amp; Analiz Et</div>
+  <div class="section-sub" id="t-upload-sub">PDF, Word, PowerPoint, fotoğraf veya TXT dosyalarını yükleyin</div>
+  <div class="grid2" style="gap:1.25rem">
+    <div>
+      <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()" ondragover="event.preventDefault();this.style.borderColor='var(--accent)'" ondrop="handleDrop(event)">
+        <div class="upload-icon"><i class="ti ti-cloud-upload"></i></div>
+        <div class="upload-title" id="t-drop">Dosyayı buraya sürükleyin veya tıklayın</div>
+        <div class="upload-sub" id="t-drop-sub">Maksimum 50MB</div>
+        <div class="file-types">
+          <span class="file-badge">PDF</span>
+          <span class="file-badge">DOCX</span>
+          <span class="file-badge">PPTX</span>
+          <span class="file-badge">PNG/JPG</span>
+          <span class="file-badge">TXT</span>
+        </div>
+      </div>
+      <input type="file" id="fileInput" style="display:none" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg" onchange="handleFileSelect(this)">
+
+      <div id="uploadProgress" style="display:none;margin-top:12px">
+        <div style="font-size:12px;margin-bottom:4px;color:var(--text-secondary)" id="uploadLabel">Yükleniyor...</div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%;background:var(--accent)"></div></div>
+      </div>
+
+      <div id="uploadedFile" style="display:none;margin-top:12px" class="card">
+        <div style="display:flex;align-items:center;gap:10px">
+          <i class="ti ti-file-text" style="font-size:24px;color:var(--accent)"></i>
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:600" id="fileName">Bilgi_Teorisi_Ders3.pdf</div>
+            <div style="font-size:11px;color:var(--text-secondary)" id="fileSize">2.4 MB • Az önce yüklendi</div>
+          </div>
+          <span class="badge badge-success"><i class="ti ti-check"></i> Hazır</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="analysisPanel" style="display:none" class="card">
+      <div style="font-size:15px;font-weight:600;margin-bottom:12px"><i class="ti ti-sparkles" style="color:var(--accent)"></i> Otomatik Analiz</div>
+      <div class="kw-title">Tespit Edilen Konular</div>
+      <div style="margin-bottom:10px">
+        <span class="tag keyword-tag">Entropy</span>
+        <span class="tag keyword-tag">Bilgi Teorisi</span>
+        <span class="tag keyword-tag">Shannon</span>
+        <span class="tag keyword-tag">Huffman Coding</span>
+        <span class="tag keyword-tag">Channel Capacity</span>
+        <span class="tag keyword-tag">Data Compression</span>
+      </div>
+      <div class="kw-title" style="margin-top:10px">Önemli Tanımlar</div>
+      <div style="font-size:13px;line-height:1.8;color:var(--text-secondary)">
+        <p>📌 <strong>Entropy:</strong> Bir bilgi kaynağındaki belirsizlik miktarını ölçen kavram</p>
+        <p style="margin-top:5px">📌 <strong>Channel Capacity:</strong> Gürültülü bir kanal üzerinden hatasız iletilebilecek maksimum bilgi hızı</p>
+        <p style="margin-top:5px">📌 <strong>Huffman Coding:</strong> Optimal prefix-free kod üretim algoritması</p>
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" onclick="goPage('summary')"><i class="ti ti-file-text"></i> Özet Çıkar</button>
+        <button class="btn btn-sm" onclick="goPage('quiz')"><i class="ti ti-list-check"></i> Quiz Oluştur</button>
+        <button class="btn btn-sm" onclick="goPage('flash')"><i class="ti ti-cards"></i> Flashcard</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div style="font-size:14px;font-weight:600;margin-bottom:12px">Yüklenen Dosyalar</div>
+  <div class="card" id="filesList">
+    <div style="display:flex;flex-direction:column;gap:0">
+      <div class="topic-row">
+        <i class="ti ti-file-text" style="color:var(--accent);font-size:18px"></i>
+        <div style="flex:1;margin-left:8px"><div style="font-size:13px;font-weight:500">Bilgi Teorisi - Ders 3.pdf</div><div style="font-size:11px;color:var(--text-secondary)">2 saat önce • 2.4 MB</div></div>
+        <span class="badge badge-success">Analiz edildi</span>
+      </div>
+      <div class="topic-row">
+        <i class="ti ti-file-word" style="color:#185FA5;font-size:18px"></i>
+        <div style="flex:1;margin-left:8px"><div style="font-size:13px;font-weight:500">Veri Yapıları Özet.docx</div><div style="font-size:11px;color:var(--text-secondary)">Dün • 1.1 MB</div></div>
+        <span class="badge badge-success">Analiz edildi</span>
+      </div>
+      <div class="topic-row" style="border:none">
+        <i class="ti ti-file-presentation" style="color:#D85A30;font-size:18px"></i>
+        <div style="flex:1;margin-left:8px"><div style="font-size:13px;font-weight:500">Algoritmalar Slayt.pptx</div><div style="font-size:11px;color:var(--text-secondary)">3 gün önce • 4.7 MB</div></div>
+        <span class="badge badge-success">Analiz edildi</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SUMMARY PAGE ========== -->
+<div class="page" id="page-summary">
+  <div class="section-title">AI Özet Sistemi</div>
+  <div class="section-sub">Farklı özet türlerinden birini seçin</div>
+  <div class="summary-types">
+    <button class="sum-btn active" onclick="selectSumType(this,'short')">📝 Kısa Özet</button>
+    <button class="sum-btn" onclick="selectSumType(this,'detail')">📖 Detaylı Özet</button>
+    <button class="sum-btn" onclick="selectSumType(this,'bullets')">• Madde Madde</button>
+    <button class="sum-btn" onclick="selectSumType(this,'exam')">🎯 Sınav Odaklı</button>
+    <button class="sum-btn" onclick="selectSumType(this,'child')">🧒 Çocuk Anlatımı</button>
+    <button class="sum-btn" onclick="selectSumType(this,'academic')">🎓 Akademik</button>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;margin-bottom:1rem;flex-wrap:wrap">
+    <select id="sumFileSelect" style="font-size:13px;padding:7px 10px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-secondary);color:var(--text-primary);font-family:inherit">
+      <option>📄 Bilgi Teorisi - Ders 3.pdf</option>
+      <option>📄 Veri Yapıları Özet.docx</option>
+      <option>📄 Algoritmalar Slayt.pptx</option>
+    </select>
+    <button class="btn btn-primary" onclick="generateSummary()"><i class="ti ti-sparkles"></i> Özet Oluştur</button>
+    <button class="btn btn-sm" onclick="downloadReport('Özet Raporu')"><i class="ti ti-download"></i> PDF İndir</button>
+    <button class="btn btn-sm" onclick="copyText('summaryOutput')"><i class="ti ti-copy"></i> Kopyala</button>
+  </div>
+  <div id="summaryOutput" class="result-box" style="white-space:pre-line">
+    <span style="color:var(--text-tertiary)">Özet türü seçin ve "Özet Oluştur" butonuna tıklayın.</span>
+  </div>
+  <div class="kw-section" id="keywordSection" style="display:none;margin-top:1rem">
+    <div class="kw-title">Anahtar Kelimeler</div>
+    <div style="margin-bottom:12px">
+      <span class="tag keyword-tag">Entropy</span>
+      <span class="tag keyword-tag">Shannon formülü</span>
+      <span class="tag keyword-tag">H(X)</span>
+      <span class="tag keyword-tag">belirsizlik</span>
+      <span class="tag keyword-tag">bit</span>
+      <span class="tag keyword-tag">Huffman</span>
+      <span class="tag keyword-tag">optimal kod</span>
+      <span class="tag keyword-tag">Channel Capacity</span>
+    </div>
+    <div class="kw-title">⚠️ Sınavda Çıkabilecek Konular</div>
+    <div style="font-size:13px;color:var(--text-secondary);line-height:2">
+      ⚠️ Entropy formülü ve hesabı<br>
+      ⚠️ Shannon'ın kanal kapasitesi teoremi<br>
+      ⚠️ Huffman kodlamasının adım adım uygulaması<br>
+      ⚠️ Kayıpsız sıkıştırma kriterleri
+    </div>
+  </div>
+</div>
+
+<!-- ========== QUIZ PAGE ========== -->
+<div class="page" id="page-quiz">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;flex-wrap:wrap;gap:8px">
+    <div class="section-title">Otomatik Quiz</div>
+    <div style="display:flex;gap:6px">
+      <button class="itab active" onclick="selectQuizMode(this,'normal')">Normal Mod</button>
+      <button class="itab" onclick="selectQuizMode(this,'exam')">⏱ Sınav Modu</button>
+    </div>
+  </div>
+  <div class="section-sub">Notlarınızdan otomatik soru üretildi</div>
+
+  <div id="examTimerDiv" style="display:none;background:var(--danger-bg);border-radius:var(--radius-md);padding:10px;text-align:center;margin-bottom:12px;border:1px solid var(--danger-border)">
+    <div style="font-size:11px;color:var(--danger-text);margin-bottom:2px">KALAN SÜRE</div>
+    <div class="exam-timer" id="examTimerDisplay">25:00</div>
+  </div>
+
+  <div id="quizCard" class="card" style="max-width:700px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+      <div style="font-size:12px;color:var(--text-secondary)">Soru <span id="qNum">1</span> / <span id="qTotal">5</span></div>
+      <span class="badge badge-info"><i class="ti ti-book"></i> <span id="qTopic">Bilgi Teorisi</span></span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="quizProgress" style="background:var(--accent);width:20%"></div></div>
+    <div style="font-size:16px;font-weight:600;margin:16px 0 14px;line-height:1.5" id="questionText">Entropy (H) formülünde kullanılan logaritma tabanı 2 ise birim ne olur?</div>
+    <div id="optionsArea"></div>
+    <div id="feedbackBox" style="display:none;margin-top:12px;padding:12px;border-radius:8px;font-size:13px;line-height:1.6"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px;gap:8px">
+      <button class="btn btn-sm" onclick="skipQuestion()"><i class="ti ti-arrow-right"></i> Atla</button>
+      <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" style="display:none">Sonraki <i class="ti ti-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <div id="quizResult" style="display:none;max-width:700px" class="card">
+    <div style="text-align:center;padding:1.5rem">
+      <div class="score-circle" id="scoreCircle">4/5</div>
+      <div style="font-size:19px;font-weight:600" id="resultTitle">Harika iş çıkardın!</div>
+      <div style="font-size:13px;color:var(--text-secondary);margin:6px 0 16px" id="resultSub">Doğruluk oranı: %80</div>
+      <div id="resultAdvice" style="font-size:13px;padding:10px 14px;background:var(--warn-bg);border-radius:8px;color:var(--warn-text);margin-bottom:16px;border:1px solid var(--warn-border);text-align:left"></div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="restartQuiz()"><i class="ti ti-refresh"></i> Tekrar Çöz</button>
+        <button class="btn" onclick="goPage('weak')"><i class="ti ti-chart-bar"></i> Analizi Gör</button>
+        <button class="btn" onclick="downloadReport('Quiz Sonuç Raporu')"><i class="ti ti-download"></i> Rapor İndir</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== FLASHCARD PAGE ========== -->
+<div class="page" id="page-flash">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+    <div class="section-title">Flashcard Sistemi</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary btn-sm" onclick="openModal('addFlashModal')"><i class="ti ti-plus"></i> Kart Ekle</button>
+      <button class="btn btn-sm" onclick="generateFlashcards()"><i class="ti ti-sparkles"></i> AI ile Üret</button>
+    </div>
+  </div>
+  <div class="section-sub">Kartı çevirmek için tıklayın — Klavyede ← → ile gezin</div>
+
+  <div style="max-width:520px;margin:0 auto">
+    <div id="flashcard" class="flashcard-outer" onclick="flipCard()">
+      <div class="flashcard-inner">
+        <div class="flashcard-face flashcard-front">
+          <div class="fc-label">Soru</div>
+          <div class="fc-text" id="fcFront">Entropy nedir?</div>
+          <div class="fc-hint">Cevap için tıklayın</div>
+        </div>
+        <div class="flashcard-face flashcard-back">
+          <div class="fc-label" style="color:#534AB7">Cevap</div>
+          <div class="fc-back-text" id="fcBack">Bir bilgi kaynağındaki belirsizlik miktarını ölçen kavramdır. H(X) = -Σ p(x) log₂ p(x) formülüyle hesaplanır.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:8px;align-items:center">
+      <button class="btn btn-danger" onclick="markCard('no')"><i class="ti ti-x"></i> Bilmiyorum</button>
+      <button class="btn btn-sm" onclick="prevCard()" title="Önceki (←)"><i class="ti ti-arrow-left"></i></button>
+      <span style="font-size:13px;color:var(--text-secondary);min-width:50px;text-align:center" id="cardCounter">1 / 6</span>
+      <button class="btn btn-sm" onclick="nextCard()" title="Sonraki (→)"><i class="ti ti-arrow-right"></i></button>
+      <button class="btn btn-success" onclick="markCard('yes')"><i class="ti ti-check"></i> Biliyorum</button>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:14px;justify-content:center">
+      <span class="badge badge-success"><i class="ti ti-check"></i> Biliyor: <span id="knownCount">3</span></span>
+      <span class="badge badge-warn"><i class="ti ti-x"></i> Bilinmeyen: <span id="unknownCount">2</span></span>
+      <button class="btn btn-sm" onclick="resetCards()" title="Sıfırla"><i class="ti ti-refresh"></i></button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <div style="font-size:14px;font-weight:600">Tüm Kartlar (<span id="totalCardCount">6</span>)</div>
+    <select id="filterTopic" onchange="filterCards(this.value)" style="font-size:12px;padding:5px 10px;border-radius:7px;border:1px solid var(--border-color);background:var(--bg-secondary);color:var(--text-primary);font-family:inherit">
+      <option value="all">Tüm Konular</option>
+      <option value="Bilgi Teorisi">Bilgi Teorisi</option>
+      <option value="Veri Yapıları">Veri Yapıları</option>
+      <option value="Algoritmalar">Algoritmalar</option>
+    </select>
+  </div>
+  <div class="grid2" id="allCardsGrid"></div>
+</div>
+
+<!-- ========== WEAK TOPICS PAGE ========== -->
+<div class="page" id="page-weak">
+  <div class="section-title">Zayıf Konu Analizi</div>
+  <div class="section-sub">Quiz sonuçlarına göre konu bazlı performans raporu</div>
+  <div class="grid2" style="gap:1.25rem">
+    <div class="card">
+      <div style="font-size:14px;font-weight:600;margin-bottom:14px">Konu Başarı Oranları</div>
+      <div class="topic-row">
+        <div class="topic-name">Entropy</div>
+        <div class="topic-bar"><div class="topic-fill" style="width:80%;background:#1D9E75"></div></div>
+        <div class="topic-pct" style="color:var(--success-text)">%80</div>
+      </div>
+      <div class="topic-row">
+        <div class="topic-name">Mutual Information</div>
+        <div class="topic-bar"><div class="topic-fill" style="width:72%;background:#1D9E75"></div></div>
+        <div class="topic-pct" style="color:var(--success-text)">%72</div>
+      </div>
+      <div class="topic-row">
+        <div class="topic-name">Binary Trees</div>
+        <div class="topic-bar"><div class="topic-fill" style="width:68%;background:#EF9F27"></div></div>
+        <div class="topic-pct" style="color:var(--warn-text)">%68</div>
+      </div>
+      <div class="topic-row">
+        <div class="topic-name">Huffman Coding</div>
+        <div class="topic-bar"><div class="topic-fill" style="width:60%;background:#EF9F27"></div></div>
+        <div class="topic-pct" style="color:var(--warn-text)">%60</div>
+      </div>
+      <div class="topic-row">
+        <div class="topic-name">Channel Capacity</div>
+        <div class="topic-bar"><div class="topic-fill" style="width:45%;background:#E24B4A"></div></div>
+        <div class="topic-pct" style="color:var(--danger-text)">%45</div>
+      </div>
+      <div class="topic-row">
+        <div class="topic-name">Data Compression</div>
+        <div class="topic-bar"><div class="topic-fill" style="width:35%;background:#E24B4A"></div></div>
+        <div class="topic-pct" style="color:var(--danger-text)">%35</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div class="card" style="border-color:var(--danger-border)">
+        <div style="font-size:13px;font-weight:600;color:var(--danger-text);margin-bottom:8px">⚠️ AI Önerisi</div>
+        <div style="font-size:13px;line-height:1.8;color:var(--text-secondary)">
+          <strong>Channel Capacity</strong> konusunda zayıfsın (%45). 10 soru daha çözmen ve capacity formüllerini tekrar etmen önerilir.<br><br>
+          <strong>Data Compression</strong> kritik seviyede (%35). Huffman Coding ile birlikte çalışman gerekiyor.
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm" onclick="goPage('quiz')"><i class="ti ti-list-check"></i> Quiz Çöz</button>
+          <button class="btn btn-sm" onclick="goPage('plan')"><i class="ti ti-calendar"></i> Plan Oluştur</button>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:600;margin-bottom:12px">Haftalık Çalışma Grafiği</div>
+        <div class="bar-chart">
+          <div class="bar" style="height:40%;background:#AFA9EC"><span class="bar-label">Pzt</span></div>
+          <div class="bar" style="height:55%;background:#7F77DD"><span class="bar-label">Sal</span></div>
+          <div class="bar" style="height:70%;background:#5340D8"><span class="bar-label">Çar</span></div>
+          <div class="bar" style="height:50%;background:#7F77DD"><span class="bar-label">Per</span></div>
+          <div class="bar" style="height:85%;background:#5340D8"><span class="bar-label">Cum</span></div>
+          <div class="bar" style="height:95%;background:#3C2CA8"><span class="bar-label">Cmt</span></div>
+          <div class="bar" style="height:60%;background:#7F77DD"><span class="bar-label">Paz</span></div>
+        </div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-top:18px">Geçen haftaya göre <strong>%23</strong> daha fazla çalışma.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== STUDY PLAN PAGE ========== -->
+<div class="page" id="page-plan">
+  <div class="section-title">Kişisel Çalışma Planı</div>
+  <div class="section-sub">Sınav tarihine göre otomatik plan oluştur</div>
+  <div class="grid2" style="gap:1.25rem;margin-bottom:1.25rem">
+    <div class="card">
+      <div class="input-group">
+        <label>📅 Sınav Tarihi</label>
+        <input type="date" id="examDate">
+      </div>
+      <div class="input-group">
+        <label>📚 Ders / Konu</label>
+        <input type="text" id="examSubject" placeholder="Örn: Bilgi Teorisi">
+      </div>
+      <div class="input-group">
+        <label>⏰ Günlük Çalışma Süresi</label>
+        <select id="dailyHours" style="font-family:inherit">
+          <option>1 saat</option>
+          <option selected>2 saat</option>
+          <option>3 saat</option>
+          <option>4+ saat</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="generatePlan(this)"><i class="ti ti-sparkles"></i> Plan Oluştur</button>
+    </div>
+    <div class="card" style="background:var(--bg-secondary)">
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px">Zayıf Konular (Quiz analizinden)</div>
+      <div style="line-height:2.2">
+        <span class="tag" style="background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger-text)">⚠️ Channel Capacity</span>
+        <span class="tag" style="background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger-text)">⚠️ Data Compression</span>
+        <span class="tag" style="background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn-text)">Huffman Coding</span>
+        <span class="tag" style="background:var(--success-bg);border-color:var(--success-border);color:var(--success-text)">✓ Entropy</span>
+        <span class="tag" style="background:var(--success-bg);border-color:var(--success-border);color:var(--success-text)">✓ Mutual Info</span>
+      </div>
+    </div>
+  </div>
+  <div id="planOutput" class="card">
+    <div style="font-size:15px;font-weight:600;margin-bottom:14px">📅 8 Günlük Çalışma Planı — Bilgi Teorisi</div>
+    <div class="plan-day"><div class="day-num">1</div><div><div style="font-size:13px;font-weight:500">Channel Capacity özetini oku</div><div style="font-size:12px;color:var(--text-secondary)">StudyLens özet modülünü kullan • 2 saat</div></div></div>
+    <div class="plan-day"><div class="day-num">2</div><div><div style="font-size:13px;font-weight:500">Channel Capacity'den 20 quiz çöz</div><div style="font-size:12px;color:var(--text-secondary)">Hedef: %65 üzeri başarı • 2 saat</div></div></div>
+    <div class="plan-day"><div class="day-num">3</div><div><div style="font-size:13px;font-weight:500">Huffman Coding flashcard çalış</div><div style="font-size:12px;color:var(--text-secondary)">Tüm kartlar "Biliniyor" olana kadar • 2 saat</div></div></div>
+    <div class="plan-day"><div class="day-num">4</div><div><div style="font-size:13px;font-weight:500">Data Compression + Huffman quiz</div><div style="font-size:12px;color:var(--text-secondary)">Karışık soru modu • 2 saat</div></div></div>
+    <div class="plan-day"><div class="day-num">5</div><div><div style="font-size:13px;font-weight:500">Tüm konular karışık deneme sınavı</div><div style="font-size:12px;color:var(--text-secondary)">40 soruluk tam sınav • 2 saat</div></div></div>
+    <div class="plan-day"><div class="day-num">6</div><div><div style="font-size:13px;font-weight:500">Yanlışların tekrarı + AI önerileri</div><div style="font-size:12px;color:var(--text-secondary)">Analiz sayfasını takip et • 2 saat</div></div></div>
+    <div class="plan-day"><div class="day-num">7</div><div><div style="font-size:13px;font-weight:500">Son deneme sınavı — gerçek sınav simülasyonu</div><div style="font-size:12px;color:var(--text-secondary)">Süreli tam sınav modu • 2 saat</div></div></div>
+    <div class="plan-day"><div class="day-num" style="background:var(--accent);color:white">8</div><div><div style="font-size:13px;font-weight:500">🎯 Sınav Günü</div><div style="font-size:12px;color:var(--text-secondary)">Sadece notlara göz at, rahat ol!</div></div></div>
+    <div class="divider"></div>
+    <button class="btn btn-sm" onclick="downloadReport('Çalışma Planı')"><i class="ti ti-download"></i> PDF Olarak İndir</button>
+  </div>
+</div>
+
+<!-- ========== DASHBOARD ========== -->
+<div class="page" id="page-dash">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;flex-wrap:wrap;gap:8px">
+    <div class="section-title">Dashboard</div>
+    <button class="btn btn-sm" onclick="downloadReport('Performans Raporu')"><i class="ti ti-download"></i> Rapor İndir</button>
+  </div>
+  <div class="section-sub">Genel performans ve ilerleme özeti</div>
+  <div class="grid4" style="margin-bottom:1.25rem">
+    <div class="stat-card"><div class="stat-label">Yüklenen Dosya</div><div class="stat-num">12</div></div>
+    <div class="stat-card"><div class="stat-label">Çözülen Quiz</div><div class="stat-num">87</div></div>
+    <div class="stat-card"><div class="stat-label">Doğruluk Oranı</div><div class="stat-num">%73</div></div>
+    <div class="stat-card"><div class="stat-label">Genel Skor</div><div class="stat-num">B+</div></div>
+  </div>
+  <div class="grid2" style="gap:1.25rem">
+    <div class="card">
+      <div style="font-size:14px;font-weight:600;margin-bottom:12px">💪 En Güçlü Konular</div>
+      <div style="font-size:13px;line-height:2.4;color:var(--text-secondary)">
+        <span class="badge badge-success" style="margin-right:8px">%80</span>Entropy<br>
+        <span class="badge badge-success" style="margin-right:8px">%75</span>Binary Trees<br>
+        <span class="badge badge-success" style="margin-right:8px">%72</span>Mutual Information
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:600;margin-bottom:12px">📅 Günlük Çalışma Süresi (saat)</div>
+      <div class="bar-chart">
+        <div class="bar" style="height:50%;background:#AFA9EC"><span class="bar-label">Pzt</span></div>
+        <div class="bar" style="height:80%;background:#7F77DD"><span class="bar-label">Sal</span></div>
+        <div class="bar" style="height:65%;background:#5340D8"><span class="bar-label">Çar</span></div>
+        <div class="bar" style="height:90%;background:#3C2CA8"><span class="bar-label">Per</span></div>
+        <div class="bar" style="height:70%;background:#5340D8"><span class="bar-label">Cum</span></div>
+        <div class="bar" style="height:100%;background:#3C2CA8"><span class="bar-label">Cmt</span></div>
+        <div class="bar" style="height:55%;background:#AFA9EC"><span class="bar-label">Paz</span></div>
+      </div>
+      <div style="margin-top:18px;font-size:12px;color:var(--text-secondary)">Bu hafta toplam: <strong>11.5 saat</strong></div>
+    </div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:600;margin-bottom:10px">🕐 Son Aktiviteler</div>
+      <div style="font-size:13px;line-height:2.2;color:var(--text-secondary)">
+        <i class="ti ti-list-check" style="color:var(--accent)"></i> Quiz tamamlandı — Bilgi Teorisi <small>(5 dk önce)</small><br>
+        <i class="ti ti-cards" style="color:var(--accent)"></i> 12 flashcard çalışıldı <small>(2 saat önce)</small><br>
+        <i class="ti ti-upload" style="color:var(--accent)"></i> Algoritmalar Slayt.pptx yüklendi <small>(dün)</small><br>
+        <i class="ti ti-file-text" style="color:var(--accent)"></i> Veri Yapıları özeti oluşturuldu <small>(dün)</small><br>
+        <i class="ti ti-calendar" style="color:var(--accent)"></i> Çalışma planı güncellendi <small>(2 gün önce)</small>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:600;margin-bottom:12px">🃏 Flashcard Durumu</div>
+      <div style="font-size:13px;margin-bottom:8px;color:var(--text-secondary)">Toplam: <strong>34 kart</strong></div>
+      <div style="margin-bottom:6px;font-size:12px;display:flex;justify-content:space-between"><span>Bilinen</span><span style="color:var(--success-text);font-weight:600">%61 (21 kart)</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:61%;background:#1D9E75"></div></div>
+      <div style="margin:8px 0 6px;font-size:12px;display:flex;justify-content:space-between"><span>Bilinmeyen</span><span style="color:var(--danger-text);font-weight:600">%39 (13 kart)</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:39%;background:#E24B4A"></div></div>
+      <button class="btn btn-sm" style="margin-top:10px" onclick="goPage('flash')"><i class="ti ti-cards"></i> Flashcard Çalış</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== AI CHAT PAGE ========== -->
+<div class="page" id="page-chat">
+  <div class="section-title">AI Chat Assistant</div>
+  <div class="section-sub">Yüklediğin not hakkında soru sor — AI sadece o dosyaya göre cevap verir</div>
+  <div style="max-width:700px">
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+      <select id="chatFileSelect" style="font-size:13px;padding:7px 10px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-secondary);color:var(--text-primary);font-family:inherit;flex:1">
+        <option>📄 Bilgi Teorisi - Ders 3.pdf</option>
+        <option>📄 Veri Yapıları Özet.docx</option>
+        <option>📄 Algoritmalar Slayt.pptx</option>
+      </select>
+      <span class="badge badge-success"><i class="ti ti-check"></i> Bağlı</span>
+      <button class="btn btn-sm" onclick="clearChat()"><i class="ti ti-trash"></i> Temizle</button>
+    </div>
+    <div class="chat-area" id="chatArea">
+      <div class="chat-msg chat-ai">Merhaba! <strong>Bilgi Teorisi - Ders 3.pdf</strong> dosyasına bağlandım. Bu dosyayla ilgili her şeyi sorabilirsin. 🎓</div>
+      <div class="chat-msg chat-user">Bu PDF'ye göre entropy nedir?</div>
+      <div class="chat-msg chat-ai">Bu dosyaya göre entropy, <strong>bir bilgi kaynağındaki belirsizlik miktarını</strong> ölçen kavram olarak açıklanıyor.<br><br>Matematiksel olarak: <strong>H(X) = -Σ p(xᵢ) log₂ p(xᵢ)</strong><br><br>Logaritmanın tabanı 2 olduğunda birim <em>bit</em> oluyor. Slayt 4'teki örnek hesaplamayı incelemenizi öneririm.</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <input class="chat-input" id="chatInput" placeholder="Örn: Channel Capacity formülünü açıkla..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn btn-primary" onclick="sendChat()"><i class="ti ti-send"></i></button>
+    </div>
+    <div style="margin-top:10px">
+      <div style="font-size:11px;color:var(--text-tertiary);margin-bottom:6px">Hızlı sorular:</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-sm" onclick="quickChat('Sınavda çıkabilecek konular neler?')">Sınav konuları</button>
+        <button class="btn btn-sm" onclick="quickChat('Bu dosyadan 3 quiz sorusu üret')">Quiz oluştur</button>
+        <button class="btn btn-sm" onclick="quickChat('Huffman Coding adımlarını anlat')">Huffman adımları</button>
+        <button class="btn btn-sm" onclick="quickChat('Channel Capacity formülünü açıkla')">Channel Capacity</button>
+        <button class="btn btn-sm" onclick="quickChat('Bu konuyu çocuğa anlatır gibi basitçe anlat')">Basit anlatım</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .content -->
+
+</div><!-- end .app -->
+
+<!-- ====== MODALS ====== -->
+<div class="modal-bg" id="profileModal" onclick="closeModal('profileModal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:1rem">
+      <div class="user-avatar-lg">AY</div>
+      <div>
+        <div style="font-size:16px;font-weight:600">Ahmet Yılmaz</div>
+        <div style="font-size:13px;color:var(--text-secondary)">ahmet@studylens.ai</div>
+        <span class="badge badge-info" style="margin-top:4px">Öğrenci Modu</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="grid3" style="margin-bottom:14px">
+      <div class="stat-card"><div class="stat-label">Quiz</div><div class="stat-num" style="font-size:18px">87</div></div>
+      <div class="stat-card"><div class="stat-label">Dosya</div><div class="stat-num" style="font-size:18px">12</div></div>
+      <div class="stat-card"><div class="stat-label">Skor</div><div class="stat-num" style="font-size:18px">B+</div></div>
+    </div>
+    <button class="btn" style="width:100%;margin-bottom:8px"><i class="ti ti-settings"></i> Ayarlar</button>
+    <button class="btn" style="width:100%;margin-bottom:8px"><i class="ti ti-report"></i> Raporlarım</button>
+    <button class="btn" style="width:100%;color:var(--danger-text)" onclick="closeModal('profileModal')"><i class="ti ti-logout"></i> Çıkış Yap</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="addFlashModal" onclick="closeModal('addFlashModal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">Yeni Flashcard Ekle</div>
+    <div class="modal-sub">Manuel olarak kart oluştur</div>
+    <div class="input-group">
+      <label>Ön Yüz (Soru)</label>
+      <input type="text" id="fcFrontInput" placeholder="Örn: Channel Capacity nedir?">
+    </div>
+    <div class="input-group">
+      <label>Arka Yüz (Cevap)</label>
+      <textarea id="fcBackInput" placeholder="Cevabı buraya yaz..." rows="3" style="width:100%;padding:8px 12px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-secondary);color:var(--text-primary);font-size:13px;font-family:inherit;resize:vertical"></textarea>
+    </div>
+    <div class="input-group">
+      <label>Konu</label>
+      <select id="fcTopicInput" style="font-family:inherit">
+        <option>Bilgi Teorisi</option>
+        <option>Veri Yapıları</option>
+        <option>Algoritmalar</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" style="flex:1" onclick="closeModal('addFlashModal')">İptal</button>
+      <button class="btn btn-primary" style="flex:1" onclick="addFlashcard()"><i class="ti ti-plus"></i> Kart Ekle</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== NAVIGATION =====
+const pageIds = ['upload','summary','quiz','flash','weak','plan','dash','chat'];
+function goPage(p) {
+  pageIds.forEach(x => document.getElementById('page-'+x).classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach((t,i) => {
+    t.classList.toggle('active', pageIds[i] === p);
+  });
+  window.scrollTo(0,0);
+}
+
+// ===== MODALS =====
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+// ===== LANGUAGE =====
+const langData = {
+  tr:{upload:'Dosya Yükle & Analiz Et','upload-sub':'PDF, Word, PowerPoint, fotoğraf veya TXT dosyalarını yükleyin',drop:'Dosyayı buraya sürükleyin veya tıklayın','drop-sub':'Maksimum 50MB'},
+  en:{upload:'Upload & Analyze Files','upload-sub':'Upload PDF, Word, PowerPoint, photo or TXT files',drop:'Drag file here or click','drop-sub':'Maximum 50MB'},
+  de:{upload:'Dateien hochladen & Analysieren','upload-sub':'PDF, Word, PowerPoint, Foto oder TXT-Dateien hochladen',drop:'Datei hierher ziehen oder klicken','drop-sub':'Maximal 50MB'}
+};
+function changeLang(l) {
+  const d = langData[l];
+  document.getElementById('t-upload').textContent = d.upload;
+  document.getElementById('t-upload-sub').textContent = d['upload-sub'];
+  document.getElementById('t-drop').textContent = d.drop;
+  document.getElementById('t-drop-sub').textContent = d['drop-sub'];
+}
+
+// ===== FILE UPLOAD =====
+let uploadTimer;
+function handleDrop(e) {
+  e.preventDefault();
+  const file = e.dataTransfer.files[0];
+  if(file) processFile(file);
+}
+function handleFileSelect(input) {
+  if(input.files[0]) processFile(input.files[0]);
+}
+function processFile(file) {
+  document.getElementById('fileName').textContent = file.name;
+  document.getElementById('fileSize').textContent = (file.size/1048576).toFixed(1) + ' MB • Az önce yüklendi';
+  const prog = document.getElementById('uploadProgress');
+  const fill = document.getElementById('progressFill');
+  prog.style.display = 'block';
+  document.getElementById('uploadedFile').style.display = 'none';
+  document.getElementById('analysisPanel').style.display = 'none';
+  let w = 0;
+  clearInterval(uploadTimer);
+  uploadTimer = setInterval(()=>{
+    w += Math.random()*15+8;
+    if(w >= 100) {
+      w = 100;
+      clearInterval(uploadTimer);
+      setTimeout(()=>{
+        prog.style.display = 'none';
+        document.getElementById('uploadedFile').style.display = 'block';
+        setTimeout(()=>{ document.getElementById('analysisPanel').style.display = 'block'; showToast('✓ Dosya analiz edildi!'); },600);
+      },300);
+    }
+    fill.style.width = Math.min(w,100)+'%';
+  },100);
+}
+
+// ===== SUMMARY =====
+const summaryTexts = {
+  short: "Bilgi Teorisi, Shannon tarafından geliştirilen ve verideki belirsizliği matematiksel olarak ölçen bir alandır.\n\nEntropy (H), bir sistemdeki belirsizlik miktarını gösterir; yüksek entropy çok bilgi içerdiğini, düşük entropy az bilgi içerdiğini gösterir.\n\nChannel Capacity ise gürültülü bir kanaldan geçirilebilecek maksimum bilgi hızıdır. Shannon-Hartley teoremiyle C = B log₂(1+S/N) formülüyle hesaplanır.",
+  detail: "Bilgi Teorisi, 1948 yılında Claude Shannon'ın 'A Mathematical Theory of Communication' makalesiyle temelleri atılan bir disiplindir.\n\n📌 TEMEL KAVRAMLAR\n\n1. Entropy: H(X) = -Σ p(xᵢ) log₂ p(xᵢ) formülüyle hesaplanan belirsizlik miktarı. Birim bittir.\n\n2. Joint Entropy: H(X,Y) — İki değişkenin birlikte belirsizliği.\n\n3. Conditional Entropy: H(X|Y) — Y bilindiğinde X'in kalan belirsizliği.\n\n4. Mutual Information: I(X;Y) = H(X) - H(X|Y) — Paylaşılan bilgi.\n\n5. Channel Capacity: C = B log₂(1 + S/N) — Shannon-Hartley teoremi.\n\n6. Huffman Coding: Minimum ortalama kod uzunluğu veren optimal prefix-free kod algoritması.",
+  bullets: "• Entropy: Bir kaynaktaki belirsizlik ölçüsü (birim: bit)\n• H(X) = -Σ p(x) log₂ p(x) — temel entropy formülü\n• Yüksek entropy = çok belirsizlik = çok bilgi içeriği\n• Shannon teoremi: Hatasız iletim için kanal kapasitesi yeterli olmalı\n• Channel Capacity: C = B log₂(1+S/N)\n• B = bant genişliği (Hz), S/N = sinyal-gürültü oranı\n• Huffman Coding: Sık sembollere kısa, nadir sembollere uzun kod\n• Lossless sıkıştırma: Orijinal veri tamamen geri elde edilebilir\n• Lossy sıkıştırma: Bazı bilgi kayıplarına izin verilir (JPEG gibi)",
+  exam: "🎯 SINAV ODAKLI ÖZET — Bilgi Teorisi\n\n⚠️ KESİNLİKLE ÇIKAR:\n• H(X) = -Σ p(x) log₂ p(x) formülü — hem türetme hem hesaplama\n• Shannon teoremi — kanal kapasitesi ve önemi\n• Huffman tree oluşturma — adım adım çözüm\n\n⚠️ MUHTEMEL SORULAR:\n• Entropy ve belirsizlik ilişkisi\n• Mutual information: I(X;Y) tanımı ve hesabı\n• Kayıpsız vs kayıplı sıkıştırma farkı\n• S/N oranının kapasiteye etkisi\n\n💡 SINAV İPUÇLARI:\n• Formüllerin birimlerini belirt: bit, nat, baud\n• Entropy hesabında her terimi ayrı ayrı göster\n• Huffman'da ağacı çizerek göster",
+  child: "Şöyle düşün! 🎒\n\nBir çanta dolu oyuncağın var. Hangisini çıkaracağın belli değilse — bu 'yüksek entropy' demek! Çok şaşırtıcı!\n\nAma çantada sadece toplar varsa, her zaman top çıkar — bu 'düşük entropy'. Hiç şaşırtıcı değil!\n\nShannon bu şaşırtıcılığı sayılarla ölçtü. Ne kadar şaşırtıcıysa o kadar 'bit' bilgi var demek.\n\nTelefon aramalarında da gürültü var ya? Shannon 'ne kadar temiz konuşabilirsiniz?' sorusunu da formülle yanıtladı! 📱",
+  academic: "Bu çalışmada entropi kavramı Shannon'ın bilgi-teorik çerçevesi bağlamında incelenmektedir.\n\nH(X) = -Σᵢ p(xᵢ) log₂ p(xᵢ) olarak formüle edilen entropi, stokastik bir bilgi kaynağının istatistiksel belirsizliğini nitelendiren temel bir ölçüttür.\n\nKanal kapasitesi teoremi, C = maxₚ(ₓ) I(X;Y) şeklinde ifade edilmekte olup gürültülü kanallar üzerinden güvenilir iletimin teorik üst sınırını belirlemektedir. Shannon-Hartley teoremi bağlamında C = B log₂(1 + S/N) eşitliği sürekli zamanlı kanallar için bu sınırı somutlaştırmaktadır.\n\nHuffman kodlaması ise kaynak kodlamanın optimal çözümünü sağlayarak beklenen kod sözcüğü uzunluğunu entropi sınırına yakınsatmaktadır."
+};
+let currentSumType = 'short';
+function selectSumType(btn, type) {
+  document.querySelectorAll('.sum-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentSumType = type;
+}
+function generateSummary() {
+  const out = document.getElementById('summaryOutput');
+  const kw = document.getElementById('keywordSection');
+  out.innerHTML = '<span class="spinner spinner-dark"></span> <span style="color:var(--text-secondary);font-size:13px">AI özet oluşturuyor...</span>';
+  kw.style.display = 'none';
+  setTimeout(()=>{
+    out.textContent = summaryTexts[currentSumType];
+    kw.style.display = 'block';
+    showToast('✓ Özet hazırlandı!');
+  }, 1600);
+}
+function copyText(id) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.textContent).then(()=>showToast('✓ Kopyalandı!'));
+}
+
+// ===== QUIZ =====
+const questions = [
+  {q:"Entropy (H) formülünde logaritma tabanı 2 ise birim ne olur?", opts:["Byte","Nat","Bit","Baud"], ans:2, topic:"Entropy", exp:"Log₂ kullanıldığında birim bit olur. Doğal log (ln) kullanılırsa birim nat olur."},
+  {q:"Shannon-Hartley teoreminde S/N neyi ifade eder?", opts:["Sinyal/Nötr oranı","Sinyal/Gürültü oranı","Sıkıştırma/Normal","Süre/Numara"], ans:1, topic:"Channel Capacity", exp:"S/N (Signal-to-Noise ratio), sinyal gücünün gürültü gücüne oranıdır. Kanal kapasitesini doğrudan belirler."},
+  {q:"Huffman kodlamasında en yüksek frekanslı semboller ne alır?", opts:["En uzun kodu","En kısa kodu","Rastgele kod","Sabit uzunlukta kod"], ans:1, topic:"Huffman Coding", exp:"Huffman optimal prefix-free kodlamada sık kullanılan semboller kısa, nadir kullanılanlar uzun kod alır."},
+  {q:"Mutual Information I(X;Y) neyi ölçer?", opts:["Sadece X'in belirsizliği","Y'nin entropisini","X ve Y arasında paylaşılan bilgi","Toplam entropi"], ans:2, topic:"Mutual Information", exp:"I(X;Y) = H(X) - H(X|Y) olarak tanımlanan mutual information, iki değişken arasındaki paylaşılan bilgiyi ölçer."},
+  {q:"Lossless (kayıpsız) sıkıştırmanın temel kriteri nedir?", opts:["Dosya boyutunu küçültmek","Orijinal veriyi tamamen geri elde edebilmek","Hız optimizasyonu","Renk derinliği azaltma"], ans:1, topic:"Data Compression", exp:"Kayıpsız sıkıştırmada veri mükemmel şekilde yeniden oluşturulabilmelidir. PNG, ZIP, FLAC buna örnektir."}
+];
+let qIdx=0, score=0, answered=false, examMode=false, examInterval;
+function renderQuestion() {
+  const q = questions[qIdx];
+  document.getElementById('qNum').textContent = qIdx+1;
+  document.getElementById('qTotal').textContent = questions.length;
+  document.getElementById('qTopic').textContent = q.topic;
+  document.getElementById('quizProgress').style.width = ((qIdx+1)/questions.length*100)+'%';
+  document.getElementById('questionText').textContent = q.q;
+  const area = document.getElementById('optionsArea');
+  area.innerHTML = '';
+  q.opts.forEach((o,i)=>{
+    const d = document.createElement('div');
+    d.className = 'quiz-opt';
+    d.innerHTML = `<div class="opt-letter">${['A','B','C','D'][i]}</div><div style="font-size:13px">${o}</div>`;
+    d.onclick = ()=>selectOption(i);
+    area.appendChild(d);
+  });
+  document.getElementById('feedbackBox').style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'none';
+  answered = false;
+}
+function selectOption(i) {
+  if(answered) return;
+  answered = true;
+  const q = questions[qIdx];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts[i].classList.add(i===q.ans?'correct':'wrong');
+  opts[q.ans].classList.add('correct');
+  if(i===q.ans) score++;
+  const fb = document.getElementById('feedbackBox');
+  fb.style.display = 'block';
+  fb.style.background = i===q.ans ? 'var(--success-bg)' : 'var(--danger-bg)';
+  fb.style.border = `1px solid ${i===q.ans ? 'var(--success-border)' : 'var(--danger-border)'}`;
+  fb.style.color = i===q.ans ? 'var(--success-text)' : 'var(--danger-text)';
+  fb.innerHTML = `<strong>${i===q.ans?'✓ Doğru!':'✗ Yanlış!'}</strong><br>${q.exp}<br><small>Konu: <em>${q.topic}</em></small>`;
+  document.getElementById('nextBtn').style.display = 'inline-flex';
+}
+function nextQuestion() {
+  qIdx++;
+  if(qIdx >= questions.length) { showQuizResult(); return; }
+  renderQuestion();
+}
+function skipQuestion() {
+  qIdx++;
+  if(qIdx >= questions.length) { showQuizResult(); return; }
+  renderQuestion();
+}
+function showQuizResult() {
+  document.getElementById('quizCard').style.display = 'none';
+  const res = document.getElementById('quizResult');
+  res.style.display = 'block';
+  const pct = Math.round(score/questions.length*100);
+  document.getElementById('scoreCircle').textContent = score+'/'+questions.length;
+  document.getElementById('resultTitle').textContent = pct>=80?'Harika iş çıkardın! 🎉':pct>=60?'İyi bir performans 👍':'Daha fazla çalışman gerekiyor 📚';
+  document.getElementById('resultSub').textContent = `Doğruluk oranı: %${pct} — ${questions.length} sorudan ${score} doğru`;
+  document.getElementById('resultAdvice').innerHTML = pct<80 ? '⚠️ "Channel Capacity" ve "Data Compression" sorularında dikkat et. Bu konuları tekrar etmeni ve analiz sayfasına bakmanı öneririz.' : '✓ Tebrikler! Zayıf konular için analiz sayfasını kontrol edebilirsin.';
+  if(examMode){clearInterval(examInterval);document.getElementById('examTimerDiv').style.display='none';}
+  showToast(`Quiz tamamlandı — %${pct} başarı`);
+}
+function restartQuiz() {
+  qIdx=0; score=0;
+  document.getElementById('quizCard').style.display='block';
+  document.getElementById('quizResult').style.display='none';
+  renderQuestion();
+  if(examMode) startExamTimer();
+}
+function selectQuizMode(btn,mode) {
+  document.querySelectorAll('.itab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  examMode = mode==='exam';
+  if(!examMode){clearInterval(examInterval);document.getElementById('examTimerDiv').style.display='none';}
+  restartQuiz();
+}
+let examSecs=1500;
+function startExamTimer() {
+  examSecs=1500;
+  document.getElementById('examTimerDiv').style.display='block';
+  clearInterval(examInterval);
+  examInterval = setInterval(()=>{
+    examSecs--;
+    const m=Math.floor(examSecs/60), s=examSecs%60;
+    document.getElementById('examTimerDisplay').textContent = m+':'+(s<10?'0':'')+s;
+    if(examSecs<=0){clearInterval(examInterval);showQuizResult();}
+  },1000);
+}
+
+// ===== FLASHCARDS =====
+let flashcards = [
+  {front:"Entropy nedir?",back:"Bir bilgi kaynağındaki belirsizlik miktarını ölçen kavramdır. H(X) = -Σ p(x) log₂ p(x) formülüyle hesaplanır.",topic:"Bilgi Teorisi",known:true},
+  {front:"Channel Capacity nedir?",back:"Gürültülü bir kanal üzerinden hatasız iletilebilecek maksimum bilgi hızıdır. C = B log₂(1+S/N)",topic:"Bilgi Teorisi",known:false},
+  {front:"Huffman Coding amacı nedir?",back:"Sembol frekanslarına göre değişken uzunluklu optimal prefix-free kodlar üretmek için kullanılır.",topic:"Bilgi Teorisi",known:false},
+  {front:"Mutual Information nedir?",back:"İki rastgele değişken arasında paylaşılan bilgi miktarıdır. I(X;Y) = H(X) - H(X|Y)",topic:"Bilgi Teorisi",known:true},
+  {front:"Lossless compression nedir?",back:"Orijinal veriyi birebir yeniden elde edebileceğimiz kayıpsız sıkıştırma yöntemidir. Örnek: ZIP, PNG, FLAC",topic:"Bilgi Teorisi",known:false},
+  {front:"Shannon teoreminin önemi nedir?",back:"Bir iletişim kanalının taşıyabileceği teorik maksimum bilgi kapasitesini matematiksel olarak belirler.",topic:"Bilgi Teorisi",known:true}
+];
+let fcIdx=0, currentFilterTopic='all';
+function getFilteredCards(){return currentFilterTopic==='all'?flashcards:flashcards.filter(c=>c.topic===currentFilterTopic);}
+function renderFlashcard(){
+  const cards=getFilteredCards();
+  if(!cards.length)return;
+  fcIdx=Math.max(0,Math.min(fcIdx,cards.length-1));
+  const c=cards[fcIdx];
+  document.getElementById('fcFront').textContent=c.front;
+  document.getElementById('fcBack').textContent=c.back;
+  document.getElementById('cardCounter').textContent=(fcIdx+1)+' / '+cards.length;
+  document.getElementById('flashcard').classList.remove('flipped');
+  updateKnownCounts();
+  renderAllCards();
+}
+function flipCard(){document.getElementById('flashcard').classList.toggle('flipped');}
+function nextCard(){const cards=getFilteredCards();fcIdx=(fcIdx+1)%cards.length;renderFlashcard();}
+function prevCard(){const cards=getFilteredCards();fcIdx=(fcIdx-1+cards.length)%cards.length;renderFlashcard();}
+function markCard(res){
+  const cards=getFilteredCards();
+  const orig=flashcards.indexOf(cards[fcIdx]);
+  if(orig>=0) flashcards[orig].known=(res==='yes');
+  updateKnownCounts();
+  nextCard();
+}
+function resetCards(){flashcards.forEach(c=>c.known=false);updateKnownCounts();showToast('Kartlar sıfırlandı');}
+function updateKnownCounts(){
+  document.getElementById('knownCount').textContent=flashcards.filter(c=>c.known).length;
+  document.getElementById('unknownCount').textContent=flashcards.filter(c=>!c.known).length;
+}
+function filterCards(topic){currentFilterTopic=topic;fcIdx=0;renderFlashcard();}
+function renderAllCards(){
+  const grid=document.getElementById('allCardsGrid');
+  const cards=getFilteredCards();
+  document.getElementById('totalCardCount').textContent=cards.length;
+  grid.innerHTML=cards.map((c,i)=>`
+    <div class="card" style="cursor:pointer" onclick="loadCard(${i})">
+      <div style="font-size:11px;color:var(--accent);margin-bottom:4px;font-weight:500">${c.topic}</div>
+      <div style="font-size:13px;font-weight:500;margin-bottom:4px">${c.front}</div>
+      <div style="font-size:12px;color:var(--text-secondary)">${c.back.substring(0,60)}...</div>
+      <div style="margin-top:8px"><span class="badge ${c.known?'badge-success':'badge-warn'}">${c.known?'✓ Biliniyor':'Tekrar et'}</span></div>
+    </div>`).join('');
+}
+function loadCard(i){fcIdx=i;renderFlashcard();window.scrollTo(0,200);}
+function addFlashcard(){
+  const f=document.getElementById('fcFrontInput').value.trim();
+  const b=document.getElementById('fcBackInput').value.trim();
+  const t=document.getElementById('fcTopicInput').value;
+  if(!f||!b){showToast('⚠️ Soru ve cevap alanlarını doldurun');return;}
+  flashcards.push({front:f,back:b,topic:t,known:false});
+  closeModal('addFlashModal');
+  document.getElementById('fcFrontInput').value='';
+  document.getElementById('fcBackInput').value='';
+  fcIdx=getFilteredCards().length-1;
+  renderFlashcard();
+  showToast('✓ Kart eklendi!');
+}
+function generateFlashcards(){showToast('✓ AI 4 yeni kart oluşturdu! (Demo)');}
+
+// ===== STUDY PLAN =====
+function generatePlan(btn){
+  const orig=btn.innerHTML;
+  btn.innerHTML='<span class="spinner"></span> Oluşturuluyor...';
+  setTimeout(()=>{btn.innerHTML=orig;showToast('✓ Çalışma planı güncellendi!');},1500);
+}
+
+// ===== CHAT =====
+const chatResponses={
+  'entropy':'Bu dosyaya göre entropy, <strong>bir bilgi kaynağındaki belirsizlik miktarını</strong> ölçen kavramdır.<br><br>Formül: <strong>H(X) = -Σ p(xᵢ) log₂ p(xᵢ)</strong><br><br>Birim bittir. Yüksek entropy = çok belirsizlik = çok bilgi içeriği.',
+  'channel capacity':'Dosyada Channel Capacity, Shannon-Hartley teoremi ile açıklanıyor:<br><br><strong>C = B log₂(1+S/N)</strong><br><br>B = bant genişliği (Hz), S/N = sinyal-gürültü oranı. Bu değer kanalın teorik maksimum kapasitesini verir.',
+  'huffman':'Huffman Coding adımları bu dosyada şöyle sıralanmış:<br>1️⃣ Sembolleri frekansa göre sırala<br>2️⃣ En düşük iki düğümü birleştir<br>3️⃣ Ağaç tamamlanana kadar tekrar et<br>4️⃣ Kökten yapraklara 0/1 ata<br>5️⃣ Kodları oku',
+  'sınav':'Bu dosyaya göre sınavda çıkabilecek konular:<br><br>⚠️ Entropy formülü ve hesabı<br>⚠️ Shannon-Hartley teoremi<br>⚠️ Huffman tree oluşturma adımları<br>⚠️ Mutual Information tanımı ve hesabı<br>⚠️ Lossless vs Lossy farkı',
+  'quiz':'Bu dosyadan 3 soru:<br><br><strong>1.</strong> H(X) formülündeki log tabanı 2 ise birim nedir? <em>(Cevap: bit)</em><br><strong>2.</strong> Shannon-Hartley formülündeki B neyi ifade eder? <em>(Cevap: bant genişliği)</em><br><strong>3.</strong> Huffman kodlamada hangi semboller kısa kod alır? <em>(Cevap: yüksek frekanslı olanlar)</em>',
+  'mutual':'Mutual Information I(X;Y), iki değişken arasında paylaşılan bilgi miktarını ölçer.<br><br><strong>I(X;Y) = H(X) - H(X|Y) = H(Y) - H(Y|X)</strong><br><br>X bilinince Y hakkında kazanılan bilgiyi gösterir.',
+  'basit':'Şöyle düşün! Bir çantada farklı oyuncaklar var. Hangisini çıkaracağını bilmiyorsan bu "yüksek entropy" — çok şaşırtıcı! Ama çantada sadece toplar varsa "düşük entropy" — hiç şaşırtıcı değil. Shannon bu şaşırtıcılığı bit ile ölçtü! 🎒'
+};
+function getAIResponse(msg){
+  const lower=msg.toLowerCase();
+  for(const key in chatResponses) if(lower.includes(key)) return chatResponses[key];
+  return 'Bu dosyada bu konuyla ilgili doğrudan bir bölüm bulamadım. Daha spesifik bir soru sorabilir misin? Örnek: "entropy nedir", "huffman adımları", "sınav konuları"';
+}
+function sendChat(){
+  const inp=document.getElementById('chatInput');
+  const msg=inp.value.trim();
+  if(!msg)return;
+  const area=document.getElementById('chatArea');
+  area.innerHTML+=`<div class="chat-msg chat-user">${msg}</div>`;
+  inp.value='';
+  area.innerHTML+=`<div class="chat-msg chat-ai" id="typingMsg">...</div>`;
+  area.scrollTop=area.scrollHeight;
+  setTimeout(()=>{
+    document.getElementById('typingMsg').innerHTML=getAIResponse(msg);
+    document.getElementById('typingMsg').removeAttribute('id');
+    area.scrollTop=area.scrollHeight;
+  },900);
+}
+function quickChat(msg){document.getElementById('chatInput').value=msg;sendChat();}
+function clearChat(){
+  document.getElementById('chatArea').innerHTML='<div class="chat-msg chat-ai">Sohbet temizlendi. Yeni sorularınla başlayabilirsin! 🎓</div>';
+  showToast('Sohbet temizlendi');
+}
+
+// ===== KEYBOARD NAVIGATION =====
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('page-flash').classList.contains('active')){
+    if(e.key==='ArrowRight')nextCard();
+    else if(e.key==='ArrowLeft')prevCard();
+    else if(e.key===' '){e.preventDefault();flipCard();}
+  }
+});
+
+// ===== PDF REPORT (PRINT) =====
+function downloadReport(title){
+  const w=window.open('','_blank');
+  const d=new Date().toLocaleDateString('tr-TR');
+  w.document.write(`<!DOCTYPE html><html><head><title>${title}</title><style>
+    body{font-family:Arial,sans-serif;padding:40px;color:#1a1a1a;max-width:700px;margin:0 auto}
+    h1{color:#5340D8;border-bottom:2px solid #5340D8;padding-bottom:10px}
+    h2{color:#333;margin-top:24px}
+    .meta{color:#666;font-size:13px;margin-bottom:24px}
+    table{width:100%;border-collapse:collapse;margin:16px 0}
+    td,th{border:1px solid #ddd;padding:8px 12px;font-size:13px}
+    th{background:#5340D8;color:white}
+    .success{color:#085041} .danger{color:#A32D2D} .warn{color:#854F0B}
+    @media print{body{padding:20px}}
+  </style></head><body>
+    <h1>📊 ${title}</h1>
+    <div class="meta">Öğrenci: Ahmet Yılmaz | Tarih: ${d} | Ders: Bilgi Teorisi</div>
+    <h2>Genel Performans</h2>
+    <table><tr><th>Metrik</th><th>Değer</th></tr>
+    <tr><td>Çözülen Quiz</td><td>87</td></tr>
+    <tr><td>Doğruluk Oranı</td><td class="success">%73</td></tr>
+    <tr><td>Genel Başarı Skoru</td><td>B+</td></tr>
+    <tr><td>Yüklenen Dosya</td><td>12</td></tr></table>
+    <h2>Konu Bazlı Analiz</h2>
+    <table><tr><th>Konu</th><th>Başarı</th><th>Durum</th></tr>
+    <tr><td>Entropy</td><td class="success">%80</td><td>✓ İyi</td></tr>
+    <tr><td>Mutual Information</td><td class="success">%72</td><td>✓ İyi</td></tr>
+    <tr><td>Huffman Coding</td><td class="warn">%60</td><td>⚠ Gelişmeli</td></tr>
+    <tr><td>Channel Capacity</td><td class="danger">%45</td><td>✗ Zayıf</td></tr>
+    <tr><td>Data Compression</td><td class="danger">%35</td><td>✗ Zayıf</td></tr></table>
+    <h2>AI Önerisi</h2>
+    <p>Channel Capacity ve Data Compression konularında ek çalışma gereklidir. 8 günlük çalışma planı takip edilmesi önerilir.</p>
+    <h2>Önerilen Çalışma Planı</h2>
+    <table><tr><th>Gün</th><th>Görev</th><th>Süre</th></tr>
+    <tr><td>1. Gün</td><td>Channel Capacity özeti oku</td><td>2 saat</td></tr>
+    <tr><td>2. Gün</td><td>Channel Capacity'den 20 quiz</td><td>2 saat</td></tr>
+    <tr><td>3. Gün</td><td>Huffman Coding flashcard</td><td>2 saat</td></tr>
+    <tr><td>4. Gün</td><td>Data Compression quiz</td><td>2 saat</td></tr>
+    <tr><td>5. Gün</td><td>Karışık deneme sınavı</td><td>2 saat</td></tr>
+    <tr><td>6. Gün</td><td>Yanlışların tekrarı</td><td>2 saat</td></tr>
+    <tr><td>7. Gün</td><td>Son deneme sınavı</td><td>2 saat</td></tr>
+    <tr><td>8. Gün</td><td>🎯 Sınav Günü</td><td>—</td></tr></table>
+    <p style="margin-top:32px;font-size:12px;color:#999">StudyLens AI tarafından oluşturuldu — ${d}</p>
+    <script>window.onload=()=>window.print();<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+// ===== INIT =====
+renderQuestion();
+renderFlashcard();
+</script>
+</body>
+</html>
